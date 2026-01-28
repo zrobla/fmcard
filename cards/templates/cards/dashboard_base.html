@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e1b4b" />
+    <title>{% block title %}FMCard Admin{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap/bootstrap.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}" />
+    <link rel="stylesheet" href="{% static 'cards/dashboard.css' %}" />
+  </head>
+  <body class="dashboard-body">
+    <div class="dashboard-layout">
+      <aside class="dashboard-sidebar">
+        <div class="sidebar-brand">
+          <div class="sidebar-title">FMCard</div>
+          <div class="sidebar-subtitle">Administration</div>
+        </div>
+        <div class="sidebar-group">
+          <div class="sidebar-label">Pilotage</div>
+          <a class="nav-link sidebar-link" href="/#overview">
+            <i class="bi bi-speedometer2"></i><span>Tableau de bord</span>
+          </a>
+          <a class="nav-link sidebar-link" href="/#analytics">
+            <i class="bi bi-graph-up"></i><span>Analyses</span>
+          </a>
+          <a class="nav-link sidebar-link" href="/#operations">
+            <i class="bi bi-clipboard-data"></i><span>Opérations</span>
+          </a>
+          <a class="nav-link sidebar-link" href="/#impact">
+            <i class="bi bi-shield-check"></i><span>Impact</span>
+          </a>
+        </div>
+        <div class="sidebar-group">
+          <div class="sidebar-label">Back-office</div>
+          <a class="nav-link sidebar-link" href="{% url 'cards:cards' %}">
+            <i class="bi bi-card-list"></i><span>Cartes</span>
+          </a>
+          <a class="nav-link sidebar-link" href="{% url 'cards:schools' %}">
+            <i class="bi bi-buildings"></i><span>Écoles</span>
+          </a>
+          <a class="nav-link sidebar-link" href="{% url 'cards:consents' %}">
+            <i class="bi bi-person-check"></i><span>Consentements</span>
+          </a>
+          <a class="nav-link sidebar-link" href="{% url 'cards:reactivations' %}">
+            <i class="bi bi-arrow-clockwise"></i><span>Réactivations</span>
+          </a>
+          <a class="nav-link sidebar-link" href="{% url 'cards:notifications' %}">
+            <i class="bi bi-bell"></i><span>Notifications</span>
+          </a>
+        </div>
+        <div class="sidebar-group">
+          <div class="sidebar-label">Services</div>
+          <a class="nav-link sidebar-link" href="/#services">
+            <i class="bi bi-stars"></i><span>Offres</span>
+          </a>
+          <a class="nav-link sidebar-link" href="/#exports">
+            <i class="bi bi-download"></i><span>Exports</span>
+          </a>
+          <a class="nav-link sidebar-link" href="/#ci-strategy">
+            <i class="bi bi-geo-alt"></i><span>Côte d'Ivoire</span>
+          </a>
+          <a class="nav-link sidebar-link" href="/#create-card">
+            <i class="bi bi-plus-circle"></i><span>Créer une carte</span>
+          </a>
+        </div>
+        <div class="sidebar-footer">
+          <a class="btn btn-light btn-sm" href="{% url 'cards:portal_home' %}">
+            Portail public
+          </a>
+          <a class="btn btn-outline-light btn-sm" href="/admin/">Admin Django</a>
+        </div>
+      </aside>
+      <div class="dashboard-main">
+        <main class="container-fluid py-4 dashboard-content">
+          {% block content %}{% endblock %}
+        </main>
+      </div>
+    </div>
+
+    <script src="{% static 'vendor/bootstrap/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'vendor/chart/chart.umd.min.js' %}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

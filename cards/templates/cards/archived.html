@@ -1,0 +1,46 @@
+{% extends "cards/base.html" %}
+
+{% block title %}Carte archivée{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Carte archivée</h1>
+    <p class="muted">
+      Cette carte a été archivée par l'établissement. Les informations ne sont plus
+      accessibles via le QR code.
+    </p>
+    {% if requested %}
+      <div class="alert success">Demande envoyée. Nous vous répondrons rapidement.</div>
+    {% endif %}
+    <form
+      method="post"
+      class="form"
+      action="{% url 'cards:card_reactivation' card_uuid %}"
+    >
+      {% csrf_token %}
+      <label>
+        Nom du demandeur
+        {{ reactivation_form.requester_name }}
+      </label>
+      <label>
+        Téléphone
+        {{ reactivation_form.requester_phone }}
+      </label>
+      <label>
+        Email
+        {{ reactivation_form.requester_email }}
+      </label>
+      <label>
+        Motif
+        {{ reactivation_form.reason }}
+      </label>
+      {% if reactivation_form.errors %}
+        <div class="alert error">Merci de vérifier les champs du formulaire.</div>
+      {% endif %}
+      <button type="submit">Demander la réactivation</button>
+    </form>
+    <div class="actions">
+      <a class="action-link" href="{% url 'cards:portal_home' %}">Retour au portail</a>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends "cards/base.html" %}
+
+{% block title %}FMCard - {{ card.child_first_name }}{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <div class="status">
+      <span class="badge badge-{{ card.status }}">{{ card.get_status_display }}</span>
+      {% if card.is_archived %}
+        <span class="badge badge-archived">Archivée</span>
+      {% endif %}
+      <span class="badge badge-plan">{{ card.get_plan_display }}</span>
+    </div>
+    <h1>{{ card.child_first_name }} {{ card.child_last_name }}</h1>
+    <p class="muted">{{ card.school_name }} · {{ card.class_level }}</p>
+  </section>
+
+  {% if card.is_archived %}
+    <div class="alert">
+      Carte archivée. Contacter l'établissement si besoin de réactivation.
+    </div>
+  {% elif card.status != "active" %}
+    <div class="alert">
+      Carte {{ card.get_status_display|lower }}. Vérifiez auprès de l'établissement.
+    </div>
+  {% endif %}
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Informations enfant</h2>
+      {% if card.child_photo_url and card.plan != "basic" %}
+        <div class="child-photo">
+          <img src="{{ card.child_photo_url }}" alt="Photo enfant" />
+        </div>
+      {% endif %}
+      <dl>
+        <dt>Âge</dt>
+        <dd>{{ card.child_age }} ans</dd>
+        <dt>Établissement</dt>
+        <dd>{{ card.school_name }}</dd>
+        <dt>Classe/Niveau</dt>
+        <dd>{{ card.class_level }}</dd>
+        <dt>Maîtresse</dt>
+        <dd>{{ card.teacher_name }}</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Informations tuteur</h2>
+      {% if include_guardian %}
+        <dl>
+          <dt>Nom</dt>
+          <dd>{{ card.guardian_first_name }} {{ card.guardian_last_name }}</dd>
+          <dt>Téléphone</dt>
+          <dd>{{ card.guardian_phone }}</dd>
+          {% if card.guardian_email %}
+            <dt>Email</dt>
+            <dd>{{ card.guardian_email }}</dd>
+          {% endif %}
+          {% if card.guardian_job %}
+            <dt>Profession</dt>
+            <dd>{{ card.guardian_job }}</dd>
+          {% endif %}
+          <dt>Adresse</dt>
+          <dd>{{ card.guardian_address }}</dd>
+          <dt>Numéro d'urgence</dt>
+          <dd>{{ card.emergency_phone }}</dd>
+          {% if card.secondary_guardian_name or card.secondary_guardian_phone %}
+            <dt>Tuteur secondaire</dt>
+            <dd>
+              {{ card.secondary_guardian_name }}
+              {% if card.secondary_guardian_phone %}· {{ card.secondary_guardian_phone }}{% endif %}
+            </dd>
+          {% endif %}
+        </dl>
+        <div class="actions">
+          <a class="action-link" href="tel:{{ card.guardian_phone }}">Appeler parent</a>
+          <a class="action-link" href="sms:{{ card.guardian_phone }}">SMS parent</a>
+          <a class="action-link emergency" href="tel:{{ card.emergency_phone }}">Urgence</a>
+        </div>
+      {% else %}
+        {% if is_pin_protected %}
+          <p class="muted">Accès protégé par code PIN.</p>
+          {% if pin_failed %}
+            <div class="alert error">Code PIN incorrect.</div>
+          {% endif %}
+          <form method="get" class="form-inline">
+            <input
+              name="pin"
+              type="password"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              placeholder="PIN"
+              required
+            />
+            <button type="submit">Déverrouiller</button>
+          </form>
+        {% else %}
+          <p class="muted">Informations tuteur indisponibles.</p>
+        {% endif %}
+      {% endif %}
+    </section>
+  </div>
+
+  {% if include_guardian and card.plan != "basic" and card.consent_confirmed %}
+    <section class="panel">
+      <h2>Informations médicales</h2>
+      <dl>
+        <dt>Groupe sanguin</dt>
+        <dd>{{ card.child_blood_type|default:"Non renseigné" }}</dd>
+        <dt>Allergies</dt>
+        <dd>{{ card.child_allergies|default:"Non renseigné" }}</dd>
+        <dt>Notes médicales</dt>
+        <dd>{{ card.medical_notes|default:"Non renseigné" }}</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>Coordination école & communication</h2>
+      <dl>
+        <dt>Téléphone école</dt>
+        <dd>{{ card.school_contact_phone|default:"Non renseigné" }}</dd>
+        <dt>Langue préférée</dt>
+        <dd>{{ card.preferred_language|default:"Non renseigné" }}</dd>
+        <dt>Canal notification</dt>
+        <dd>{{ card.get_notification_channel_display|default:"Non renseigné" }}</dd>
+        <dt>Consentement parental</dt>
+        <dd>{% if card.consent_confirmed %}Validé{% else %}À confirmer{% endif %}</dd>
+      </dl>
+    </section>
+  {% elif include_guardian and card.plan != "basic" %}
+    <section class="panel">
+      <h2>Consentement requis</h2>
+      <p class="muted">
+        Les informations médicales et avancées sont disponibles après validation du
+        consentement parental.
+      </p>
+    </section>
+  {% endif %}
+
+  {% if include_guardian and card.plan == "gold" and card.consent_confirmed %}
+    <section class="panel">
+      <h2>Autorisations & consignes</h2>
+      <dl>
+        <dt>Personnes autorisées</dt>
+        <dd>{{ card.authorized_pickup|default:"Non renseigné" }}</dd>
+        <dt>Consignes d'urgence</dt>
+        <dd>{{ card.incident_instructions|default:"Non renseigné" }}</dd>
+      </dl>
+    </section>
+  {% endif %}
+
+  <section class="panel">
+    <h2>Assistance</h2>
+    <p class="muted">
+      En cas d'incident, contactez immédiatement le tuteur ou le numéro d'urgence.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h2>Signalement d'urgence</h2>
+    <p class="muted">
+      Envoyez votre position et un bref message pour enregistrer un incident.
+    </p>
+    {% if report_saved %}
+      <div class="alert success">Signalement enregistré. Merci.</div>
+    {% endif %}
+    {% if report_error %}
+      <div class="alert error">Impossible d'enregistrer le signalement.</div>
+    {% endif %}
+    <form
+      method="post"
+      class="form"
+      action="{% url 'cards:portal_report' card.uuid %}{% if pin %}?pin={{ pin }}{% endif %}"
+    >
+      {% csrf_token %}
+      <label>
+        Message (optionnel)
+        <textarea name="notes" rows="4" placeholder="Détails de l'incident..."></textarea>
+      </label>
+      <div class="form-row">
+        <button type="button" class="secondary" id="geo-btn">Partager la position</button>
+        <span class="muted" id="geo-status">Position non partagée</span>
+      </div>
+      <input type="hidden" name="location_lat" id="location_lat" />
+      <input type="hidden" name="location_lng" id="location_lng" />
+      <button type="submit">Envoyer le signalement</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>Historique des signalements</h2>
+    {% if reports %}
+      <ul class="report-list">
+        {% for report in reports %}
+          <li class="report-item">
+            <div>
+              <strong>{{ report.created_at|date:"d/m/Y H:i" }}</strong>
+              {% if report.location_lat and report.location_lng %}
+                ·
+                <a
+                  class="link"
+                  href="https://maps.google.com/?q={{ report.location_lat }},{{ report.location_lng }}"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {{ report.location_lat }}, {{ report.location_lng }}
+                </a>
+              {% endif %}
+            </div>
+            {% if report.notes %}
+              <p>{{ report.notes }}</p>
+            {% else %}
+              <p class="muted">Aucun détail fourni.</p>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="muted">Aucun signalement enregistré pour le moment.</p>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script>
+    const geoBtn = document.getElementById("geo-btn");
+    const geoStatus = document.getElementById("geo-status");
+    const latInput = document.getElementById("location_lat");
+    const lngInput = document.getElementById("location_lng");
+
+    function setStatus(message, isError = false) {
+      geoStatus.textContent = message;
+      geoStatus.classList.toggle("error-text", isError);
+    }
+
+    if (geoBtn && navigator.geolocation) {
+      geoBtn.addEventListener("click", () => {
+        setStatus("Localisation en cours...");
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            latInput.value = position.coords.latitude.toFixed(6);
+            lngInput.value = position.coords.longitude.toFixed(6);
+            setStatus("Position enregistrée");
+          },
+          () => setStatus("Impossible d'obtenir la position", true),
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+    } else if (geoBtn) {
+      geoBtn.disabled = true;
+      setStatus("Géolocalisation non supportée", true);
+    }
+  </script>
+{% endblock %}

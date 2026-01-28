@@ -1,0 +1,5 @@
+Django>=4.2,<5.0
+djangorestframework>=3.14
+qrcode>=7.4
+Pillow>=10.0
+twilio>=9.0

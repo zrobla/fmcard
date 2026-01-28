@@ -1,0 +1,159 @@
+{% extends "cards/dashboard_base.html" %}
+
+{% block title %}Réactivations{% endblock %}
+
+{% block content %}
+  <section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="mb-1">Demandes de réactivation</h2>
+        <p class="text-muted mb-0">Traitez les demandes d'accès aux cartes archivées.</p>
+      </div>
+      <a class="btn btn-outline-secondary" href="/">Retour dashboard</a>
+    </div>
+    <div class="row g-3 mt-2">
+      <div class="col-12 col-md-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">En attente</p>
+            <h3 class="mb-0">{{ pending_count }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Approuvées</p>
+            <h3 class="mb-0">{{ approved_count }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Rejetées</p>
+            <h3 class="mb-0">{{ rejected_count }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card dashboard-card mb-4">
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'cards:reactivations' %}">
+          Toutes
+        </a>
+        <a class="btn btn-sm {% if status_filter == 'pending' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=pending">
+          En attente
+        </a>
+        <a class="btn btn-sm {% if status_filter == 'approved' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=approved">
+          Approuvées
+        </a>
+        <a class="btn btn-sm {% if status_filter == 'rejected' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=rejected">
+          Rejetées
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card dashboard-card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle mb-0">
+          <thead class="text-muted small">
+            <tr>
+              <th>Enfant</th>
+              <th>Demandeur</th>
+              <th>Statut</th>
+              <th>Demande</th>
+              <th>Résolution</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for request in reactivations %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">
+                    {{ request.card.child_first_name }} {{ request.card.child_last_name }}
+                  </div>
+                  <div class="text-muted small">{{ request.card.school_name }}</div>
+                </td>
+                <td>
+                  <div>{{ request.requester_name|default:"—" }}</div>
+                  <div class="text-muted small">{{ request.requester_phone|default:"" }}</div>
+                  <div class="text-muted small">{{ request.requester_email|default:"" }}</div>
+                </td>
+                <td>
+                  {% if request.status == 'pending' %}
+                    <span class="badge badge-soft-warning">En attente</span>
+                  {% elif request.status == 'approved' %}
+                    <span class="badge badge-soft-success">Approuvée</span>
+                  {% else %}
+                    <span class="badge badge-soft-danger">Rejetée</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div>{{ request.created_at|date:"d/m/Y H:i" }}</div>
+                  <div class="text-muted small">{{ request.reason|default:"—" }}</div>
+                </td>
+                <td>{{ request.resolved_at|date:"d/m/Y H:i"|default:"—" }}</td>
+                <td class="text-end">
+                  {% if request.status == 'pending' %}
+                    <form method="post" action="{% url 'cards:reactivation_approve' request.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{% url 'cards:reactivations' %}" />
+                      <button class="btn btn-sm btn-success" type="submit">Approuver</button>
+                    </form>
+                    <form method="post" action="{% url 'cards:reactivation_reject' request.id %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{% url 'cards:reactivations' %}" />
+                      <button class="btn btn-sm btn-outline-danger" type="submit">Rejeter</button>
+                    </form>
+                  {% else %}
+                    <a class="btn btn-sm btn-outline-primary" href="{% url 'cards:portal' request.card.uuid %}">
+                      Voir
+                    </a>
+                  {% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-muted">Aucune demande de réactivation.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if is_paginated %}
+        <nav class="mt-3">
+          <ul class="pagination justify-content-end">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}">
+                  Précédent
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Précédent</span></li>
+            {% endif %}
+            <li class="page-item active">
+              <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}">
+                  Suivant
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends "cards/dashboard_base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+  <section class="mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="mb-1">Notifications & alertes</h2>
+        <p class="text-muted mb-0">Suivi des notifications envoyées aux familles.</p>
+      </div>
+      <a class="btn btn-outline-secondary" href="/">Retour dashboard</a>
+    </div>
+    <div class="row g-3 mt-2">
+      <div class="col-12 col-md-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">En file</p>
+            <h3 class="mb-0">{{ queued_count }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Envoyées</p>
+            <h3 class="mb-0">{{ sent_count }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="card dashboard-card h-100">
+          <div class="card-body">
+            <p class="text-muted mb-1">Échecs</p>
+            <h3 class="mb-0">{{ failed_count }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card dashboard-card mb-4">
+    <div class="card-body">
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-sm {% if not status_filter %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{% url 'cards:notifications' %}">
+          Toutes
+        </a>
+        <a class="btn btn-sm {% if status_filter == 'queued' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=queued">
+          En file
+        </a>
+        <a class="btn btn-sm {% if status_filter == 'sent' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=sent">
+          Envoyées
+        </a>
+        <a class="btn btn-sm {% if status_filter == 'failed' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="?status=failed">
+          Échecs
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="card dashboard-card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-borderless align-middle mb-0">
+          <thead class="text-muted small">
+            <tr>
+              <th>Enfant</th>
+              <th>Canal</th>
+              <th>Destinataire</th>
+              <th>Provider</th>
+              <th>Statut</th>
+              <th>Message</th>
+              <th>Erreur</th>
+              <th>Référence</th>
+              <th>Créé</th>
+              <th>Envoyé</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for event in notifications %}
+              <tr>
+                <td>
+                  <div class="fw-semibold">
+                    {{ event.card.child_first_name }} {{ event.card.child_last_name }}
+                  </div>
+                  <div class="text-muted small">{{ event.card.school_name }}</div>
+                </td>
+                <td>{{ event.get_channel_display|default:"—" }}</td>
+                <td>{{ event.recipient|default:"—" }}</td>
+                <td>{{ event.provider|default:"—" }}</td>
+                <td>
+                  {% if event.status == 'sent' %}
+                    <span class="badge badge-soft-success">Envoyé</span>
+                  {% elif event.status == 'failed' %}
+                    <span class="badge badge-soft-danger">Échec</span>
+                  {% else %}
+                    <span class="badge badge-soft-warning">En file</span>
+                  {% endif %}
+                </td>
+                <td class="text-muted small">{{ event.message|default:"—" }}</td>
+                <td class="text-muted small">{{ event.error_message|default:"—" }}</td>
+                <td class="text-muted small">{{ event.provider_reference|default:"—" }}</td>
+                <td>{{ event.created_at|date:"d/m/Y H:i" }}</td>
+                <td>{{ event.sent_at|date:"d/m/Y H:i"|default:"—" }}</td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="10" class="text-muted">Aucune notification disponible.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if is_paginated %}
+        <nav class="mt-3">
+          <ul class="pagination justify-content-end">
+            {% if page_obj.has_previous %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}">
+                  Précédent
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Précédent</span></li>
+            {% endif %}
+            <li class="page-item active">
+              <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+              <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}">
+                  Suivant
+                </a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">Suivant</span></li>
+            {% endif %}
+          </ul>
+        </nav>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

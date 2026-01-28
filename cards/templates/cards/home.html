@@ -1,0 +1,40 @@
+{% extends "cards/base.html" %}
+
+{% block title %}FMCard - Accès{% endblock %}
+
+{% block content %}
+  <section class="panel">
+    <h1>Portail de consultation</h1>
+    <p class="muted">
+      Entrez l'identifiant de la carte pour accéder aux informations de l'enfant.
+      Le code PIN est requis uniquement si la carte est protégée.
+    </p>
+    <form method="get" class="form">
+      <label>
+        Identifiant de la carte (UUID)
+        <input
+          name="uuid"
+          placeholder="ex: 3fa85f64-5717-4562-b3fc-2c963f66afa6"
+          required
+        />
+      </label>
+      <label>
+        Code PIN (optionnel)
+        <input
+          name="pin"
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          placeholder="••••"
+        />
+      </label>
+      <button type="submit">Ouvrir la carte</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Scan QR</h2>
+    <p class="muted">
+      Le QR code renvoie automatiquement vers la fiche sécurisée de la carte.
+    </p>
+  </section>
+{% endblock %}

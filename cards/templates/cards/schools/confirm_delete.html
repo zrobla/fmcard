@@ -1,0 +1,20 @@
+{% extends "cards/dashboard_base.html" %}
+
+{% block title %}Supprimer{% endblock %}
+
+{% block content %}
+  <section class="card dashboard-card">
+    <div class="card-body">
+      <h2 class="mb-3">Supprimer l'école</h2>
+      <p class="text-muted">
+        Confirmez la suppression de <strong>{{ object.name }}</strong>. Cette action est
+        irréversible.
+      </p>
+      <form method="post" class="d-flex gap-2">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Supprimer</button>
+        <a class="btn btn-outline-secondary" href="{% url 'cards:schools' %}">Annuler</a>
+      </form>
+    </div>
+  </section>
+{% endblock %}

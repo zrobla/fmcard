@@ -1,0 +1,61 @@
+{% extends "cards/dashboard_base.html" %}
+
+{% block title %}École{% endblock %}
+
+{% block content %}
+  <section class="card dashboard-card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h2 class="mb-1">{% if object %}Modifier l'école{% else %}Nouvelle école{% endif %}</h2>
+          <p class="text-muted mb-0">Renseignez les informations de contact et d'emplacement.</p>
+        </div>
+        <a class="btn btn-outline-secondary" href="{% url 'cards:schools' %}">Retour</a>
+      </div>
+      <form method="post" class="row g-3">
+        {% csrf_token %}
+        <div class="col-md-6">
+          <label class="form-label">Nom</label>
+          {{ form.name }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Ville</label>
+          {{ form.city }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Région</label>
+          {{ form.region }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Responsable</label>
+          {{ form.principal_name }}
+        </div>
+        <div class="col-12">
+          <label class="form-label">Adresse</label>
+          {{ form.address }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Téléphone</label>
+          {{ form.contact_phone }}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Email</label>
+          {{ form.contact_email }}
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            {{ form.is_active }}
+            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+              École active
+            </label>
+          </div>
+        </div>
+        <div class="col-12">
+          <button class="btn btn-primary" type="submit">
+            {% if object %}Mettre à jour{% else %}Créer l'école{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+{% endblock %}
